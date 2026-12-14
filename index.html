@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>liuhe789导航 - liuhe789.com</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 全局字体与背景设置，还原经典国内门户导航风格 */
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #f3f5f8;
+            color: #333333;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 顶部蓝色渐变背景 */
+        .header-gradient {
+            background: linear-gradient(180deg, #4285f4 0%, #5a9bf8 100%);
+        }
+
+        /* 重点四大入口胶囊按钮样式 - 浅蓝白立体渐变 + 蓝色边框 + 柔和阴影 */
+        .portal-pill-btn {
+            background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 65%, #e8f1ff 100%);
+            border: 1px solid #8ab4f8;
+            box-shadow: 0 2px 5px rgba(66, 133, 244, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: #0033ff;
+            transition: all 0.18s ease-in-out;
+        }
+
+        .portal-pill-btn:hover {
+            background: linear-gradient(180deg, #f8fbff 0%, #e4efff 100%);
+            border-color: #4285f4;
+            box-shadow: 0 4px 10px rgba(66, 133, 244, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .portal-pill-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0, 51, 255, 0.15);
+        }
+
+        /* 品牌大图标圆角阴影质感 */
+        .brand-app-icon {
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .brand-item:hover .brand-app-icon {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        /* 站内搜索高亮动画 */
+        .search-highlight {
+            background-color: #fff3cd !important;
+            border-radius: 6px;
+            box-shadow: 0 0 0 2px #f59e0b;
+            transition: all 0.3s ease;
+        }
+
+        /* 隐藏滚动条但保留横向滑动能力（小屏兼容） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- 主容器：适配桌面端居中阅读宽度与移动端全宽流畅体验 -->
+    <div class="w-full max-w-[780px] bg-white shadow-sm min-h-screen flex flex-col border-x border-gray-200/80">
+
+        <!-- 1. 顶部蓝色渐变品牌栏与搜索栏区域 -->
+        <header class="header-gradient px-3 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4">
+            <!-- 品牌标题 -->
+            <div class="text-center mb-3.5 relative">
+                <a href="https://liuhe789.com" class="inline-block text-white text-[22px] sm:text-[26px] font-bold tracking-wider drop-shadow-sm hover:opacity-95">
+                    liuhe789导航
+                </a>
+            </div>
+
+            <!-- 搜索框区域 -->
+            <form id="searchForm" class="flex items-stretch w-full bg-white rounded-[4px] overflow-hidden shadow-sm border border-blue-400/40">
+                <div class="flex items-center pl-3 pr-2 text-gray-400 select-none">
+                    <!-- 放大镜 SVG 图标 -->
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7.5"></circle>
+                        <path stroke-linecap="round" d="M20 20l-3.8-3.8"></path>
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="搜索关键词" 
+                    autocomplete="off"
+                    class="w-full py-2 sm:py-2.5 text-[14px] sm:text-[15px] text-gray-800 placeholder-gray-400 focus:outline-none bg-transparent"
+                >
+                <!-- 清除搜索词小按钮（有输入时显示） -->
+                <button 
+                    type="button" 
+                    id="clearSearchBtn" 
+                    title="清空搜索"
+                    class="hidden px-2 text-gray-400 hover:text-gray-600 text-sm focus:outline-none">
+                    ✕
+                </button>
+                <button 
+                    type="submit" 
+                    class="bg-[#f2f3f5] hover:bg-[#e5e7eb] active:bg-[#dcdfe4] text-[#333333] font-normal text-[14px] sm:text-[15px] px-4 sm:px-6 border-l border-gray-200 whitespace-nowrap transition-colors cursor-pointer">
+                    搜 索
+                </button>
+            </form>
+
+            <!-- 站内检索状态提示条（仅在输入关键词筛选时动态出现） -->
+            <div id="filterStatusBar" class="hidden mt-2 bg-white/95 text-gray-700 text-xs px-3 py-1.5 rounded flex items-center justify-between shadow-sm">
+                <span id="filterStatusText">已为您高亮匹配网站</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="baiduSearchDirectBtn" class="text-blue-600 hover:underline font-medium">去百度搜全网 &raquo;</button>
+                    <button type="button" id="resetFilterBtn" class="text-gray-500 hover:text-gray-800 ml-1">清除高亮</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体内容区 -->
+        <main class="flex-1 bg-[#f3f5f8] space-y-2.5 pb-4">
+
+            <!-- 2. 重点四大入口按钮区 + 常用名站小图标网格区 -->
+            <section class="bg-white px-2.5 sm:px-4 pt-3 pb-4 border-b border-gray-200/80">
+                <!-- 四大重点胶囊圆角按钮（2行2列） -->
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5 mb-4">
+                    <a href="https://20.205.124.2:8111/app/#liuhe789" target="_blank" rel="noopener noreferrer"
+                       class="portal-pill-btn rounded-full py-2 sm:py-2.5 px-2 text-center text-[17px] sm:text-[20px] font-medium tracking-wide flex items-center justify-center">
+                        资讯入口①
+                    </a>
+                    <a href="https://38.173.102.182:8141/#liuhe789" target="_blank" rel="noopener noreferrer"
+                       class="portal-pill-btn rounded-full py-2 sm:py-2.5 px-2 text-center text-[17px] sm:text-[20px] font-medium tracking-wide flex items-center justify-center">
+                        资讯入口②
+                    </a>
+                    <a href="https://38.173.102.162:8081/#liuhe789" target="_blank" rel="noopener noreferrer"
+                       class="portal-pill-btn rounded-full py-2 sm:py-2.5 px-2 text-center text-[17px] sm:text-[20px] font-medium tracking-wide flex items-center justify-center">
+                        资讯入口③
+                    </a>
+                    <a href="https://38.173.106.227:8161/#liuhe789" target="_blank" rel="noopener noreferrer"
+                       class="portal-pill-btn rounded-full py-2 sm:py-2.5 px-2 text-center text-[17px] sm:text-[20px] font-medium tracking-wide flex items-center justify-center">
+                        6918导航入口
+                    </a>
+                </div>
+
+                <!-- 常用名站小图标 4列网格区（共22个经典站点，完全对齐截图顺序） -->
+                <div id="miniSitesGrid" class="grid grid-cols-4 gap-y-3.5 gap-x-1 sm:gap-x-3 pt-1">
+                    <!-- 由脚本自动渲染还原精细彩色SVG图标 -->
+                </div>
+            </section>
+
+            <!-- 3. 品牌大图图标网格区（5列×3行，共15个品牌） -->
+            <section class="bg-white px-2.5 sm:px-5 py-4 border-y border-gray-200/80">
+                <div id="brandAppsGrid" class="grid grid-cols-5 gap-y-4 gap-x-2 sm:gap-x-4">
+                    <!-- 由脚本自动渲染5x3品牌圆角大图标 -->
+                </div>
+            </section>
+
+            <!-- 4. 酷站网址分类列表区 -->
+            <section class="bg-white border-y border-gray-200/80">
+                <!-- 栏目头 -->
+                <div class="px-3.5 sm:px-4 py-2.5 border-b border-gray-200/90 flex items-center justify-between">
+                    <h2 class="text-[14px] sm:text-[15px] text-gray-500 font-normal">酷站网址</h2>
+                    <span class="text-[12px] text-gray-400">精选分类直达</span>
+                </div>
+
+                <!-- 9大分类行列表 -->
+                <div id="coolSitesList" class="divide-y divide-gray-100">
+                    <!-- 由脚本自动渲染：[直播]、[视频]、[游戏]、[小说]、[新闻]、[音乐]、[军事]、[购物]、[网游] -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 5. 干净整洁的页脚版权区（无任何导出源码按钮） -->
+        <footer class="bg-[#f3f5f8] text-center py-5 px-4 text-xs text-gray-400 border-t border-gray-200/60">
+            <p class="mb-1 text-gray-500 font-medium">liuhe789导航 · 简约实用的上网主页</p>
+            <p>&copy; 2026 <a href="https://liuhe789.com" class="text-blue-500 hover:underline">liuhe789.com</a> 版权所有</p>
+        </footer>
+
+    </div>
+
+    <!-- 自定义Toast提示框（用于分类"更多>"或搜索交互反馈，绝不使用 alert()） -->
+    <div id="toastNotice" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800/90 text-white text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap">
+        提示信息
+    </div>
+
+    <script>
+        /**
+         * 数据配置区：严格还原截图中的所有网站名称、顺序、色彩特征及真实可用网址
+         */
+
+        // 1. 常用名站（4列布局，共22项）
+        const MINI_SITES = [
+            { name: "百度", url: "https://www.baidu.com", bg: "#eef4ff", color: "#2932e1", badge: "度" },
+            { name: "天猫", url: "https://www.tmall.com", bg: "#ff0036", color: "#ffffff", badge: "猫" },
+            { name: "搜狐", url: "https://www.sohu.com", bg: "#ffd000", color: "#222222", badge: "狐" },
+            { name: "微博", url: "https://weibo.com", bg: "#ff8200", color: "#ffffff", badge: "微" },
+
+            { name: "腾讯", url: "https://www.qq.com", bg: "#12b7f5", color: "#ffffff", badge: "腾" },
+            { name: "凤凰", url: "https://www.ifeng.com", bg: "#e52d27", color: "#ffffff", badge: "凤" },
+            { name: "起点", url: "https://www.qidian.com", bg: "#ed4259", color: "#ffffff", badge: "起" },
+            { name: "QQ空间", url: "https://qzone.qq.com", bg: "#ffce00", color: "#1d6fe8", badge: "★" },
+
+            { name: "网易", url: "https://www.163.com", bg: "#d43c33", color: "#ffffff", badge: "易" },
+            { name: "携程", url: "https://www.ctrip.com", bg: "#2577e3", color: "#ffffff", badge: "携" },
+            { name: "58同城", url: "https://www.58.com", bg: "#ff552e", color: "#ffffff", badge: "58" },
+            { name: "赶集", url: "https://www.ganji.com", bg: "#62b900", color: "#ffffff", badge: "赶" },
+
+            { name: "百姓网", url: "https://www.baixing.com", bg: "#f4f6f9", color: "#e62129", badge: "百" },
+            { name: "优酷", url: "https://www.youku.com", bg: "#00a0e9", color: "#ffffff", badge: "▶" },
+            { name: "爱奇艺", url: "https://www.iqiyi.com", bg: "#00be06", color: "#ffffff", badge: "奇" },
+            { name: "汽车之家", url: "https://www.autohome.com.cn", bg: "#1a66ff", color: "#ffffff", badge: "车" },
+
+            { name: "阿里巴巴", url: "https://www.1688.com", bg: "#ff6a00", color: "#ffffff", badge: "阿" },
+            { name: "央视网", url: "https://www.cctv.com", bg: "#f5f5f5", color: "#c8161d", badge: "央" },
+            { name: "东方财富网", url: "https://www.eastmoney.com", bg: "#ff5a00", color: "#ffffff", badge: "财" },
+            { name: "4399", url: "https://www.4399.com", bg: "#ff9900", color: "#ffffff", badge: "43" },
+
+            { name: "新华网", url: "http://www.xinhuanet.com", bg: "#f0f5ff", color: "#0052cc", badge: "新" },
+            { name: "太平洋", url: "https://www.pconline.com.cn", bg: "#1976d2", color: "#ffffff", badge: "太" }
+        ];
+
+        // 2. 品牌大图（5列×3行，共15项）
+        const BRAND_APPS = [
+            { name: "京东", url: "https://www.jd.com", bg: "#e1251b", color: "#ffffff", label: "京东", sub: "JD.COM" },
+            { name: "苏宁易购", url: "https://www.suning.com", bg: "#ffaa00", color: "#ffffff", label: "苏宁", sub: "易购" },
+            { name: "国美在线", url: "https://www.gome.com.cn", bg: "#e60012", color: "#ffffff", label: "国美", sub: "在线" },
+            { name: "美团网", url: "https://www.meituan.com", bg: "#ffc300", color: "#222222", label: "美团", sub: "meituan" },
+            { name: "饿了么", url: "https://www.ele.me", bg: "#008de1", color: "#ffffff", label: "e", sub: "饿了么" },
+
+            { name: "聚美优品", url: "https://www.jumei.com", bg: "#ed145b", color: "#ffffff", label: "聚美", sub: "优品" },
+            { name: "淘宝网", url: "https://www.taobao.com", bg: "#ff5000", color: "#ffffff", label: "淘", sub: "淘宝网" },
+            { name: "天猫商城", url: "https://www.tmall.com", bg: "#ff0036", color: "#ffffff", label: "天猫", sub: "TMALL" },
+            { name: "大众点评", url: "https://www.dianping.com", bg: "#ff6633", color: "#ffffff", label: "点评", sub: "大众点评" },
+            { name: "亚马逊", url: "https://www.amazon.cn", bg: "#ffffff", color: "#232f3e", label: "amazon", sub: "亚马逊", border: true },
+
+            { name: "去哪儿", url: "https://www.qunar.com", bg: "#00afc7", color: "#ffffff", label: "去哪儿", sub: "Qunar" },
+            { name: "唯品会", url: "https://www.vip.com", bg: "#f10180", color: "#ffffff", label: "唯品会", sub: "VIP.COM" },
+            { name: "1号店", url: "https://www.yhd.com", bg: "#ffffff", color: "#e60012", label: "1号店", sub: "YHD", border: true },
+            { name: "当当网", url: "https://www.dangdang.com", bg: "#ffffff", color: "#ff2832", label: "当当网", sub: "dangdang", border: true },
+            { name: "银泰", url: "https://www.yintai.com", bg: "#e5004f", color: "#ffffff", label: "银泰", sub: "YINTAI" }
+        ];
+
+        // 3. 酷站网址分类列表（共9行分类）
+        const COOL_CATEGORIES = [
+            {
+                tag: "直播",
+                moreUrl: "https://www.douyu.com",
+                links: [
+                    { name: "六间房秀场", url: "https://v.6.cn" },
+                    { name: "斗鱼TV", url: "https://www.douyu.com" },
+                    { name: "秀色直播", url: "https://www.xiuse.com" }
+                ]
+            },
+            {
+                tag: "视频",
+                moreUrl: "https://www.iqiyi.com",
+                links: [
+                    { name: "爱奇艺高清", url: "https://www.iqiyi.com" },
+                    { name: "优酷网", url: "https://www.youku.com" },
+                    { name: "乐视网", url: "https://www.le.com" }
+                ]
+            },
+            {
+                tag: "游戏",
+                moreUrl: "https://www.4399.com",
+                links: [
+                    { name: "4399小游戏", url: "https://www.4399.com" },
+                    { name: "7k7k小游戏", url: "https://www.7k7k.com" },
+                    { name: "2144小游戏", url: "https://www.2144.cn" }
+                ]
+            },
+            {
+                tag: "小说",
+                moreUrl: "https://www.qidian.com",
+                links: [
+                    { name: "起点中文", url: "https://www.qidian.com" },
+                    { name: "起点女生", url: "https://www.qdmm.com" },
+                    { name: "纵横中文网", url: "https://www.zongheng.com" }
+                ]
+            },
+            {
+                tag: "新闻",
+                moreUrl: "https://news.baidu.com",
+                links: [
+                    { name: "百度新闻", url: "https://news.baidu.com" },
+                    { name: "新浪新闻", url: "https://news.sina.com.cn" },
+                    { name: "搜狐新闻", url: "https://news.sohu.com" }
+                ]
+            },
+            {
+                tag: "音乐",
+                moreUrl: "https://music.91q.com",
+                links: [
+                    { name: "百度音乐", url: "https://music.91q.com" },
+                    { name: "一听音乐", url: "https://www.1ting.com" },
+                    { name: "酷狗音乐", url: "https://www.kugou.com" }
+                ]
+            },
+            {
+                tag: "军事",
+                moreUrl: "https://military.china.com",
+                links: [
+                    { name: "中华军事", url: "https://military.china.com" },
+                    { name: "凤凰军事", url: "https://mil.ifeng.com" },
+                    { name: "铁血军事", url: "https://www.tiexue.net" }
+                ]
+            },
+            {
+                tag: "购物",
+                moreUrl: "https://www.jd.com",
+                links: [
+                    { name: "京东商城", url: "https://www.jd.com" },
+                    { name: "苏宁易购", url: "https://www.suning.com" },
+                    { name: "天 猫", url: "https://www.tmall.com" }
+                ]
+            },
+            {
+                tag: "网游",
+                moreUrl: "https://wow.blizzard.cn",
+                links: [
+                    { name: "魔兽世界", url: "https://wow.blizzard.cn" },
+                    { name: "征途", url: "https://zt.ztgame.com" },
+                    { name: "梦幻西游", url: "https://xyq.163.com" }
+                ]
+            }
+        ];
+
+        /**
+         * 渲染常用名站小图标（4列网格）
+         */
+        function renderMiniSites() {
+            const container = document.getElementById("miniSitesGrid");
+            container.innerHTML = MINI_SITES.map(site => `
+                <a href="${site.url}" target="_blank" rel="noopener noreferrer" 
+                   data-site-name="${site.name}"
+                   class="nav-searchable-item flex items-center gap-1.5 sm:gap-2 px-1 py-1 rounded hover:bg-blue-50/70 transition-colors group overflow-hidden">
+                    <span class="w-[18px] h-[18px] sm:w-[20px] sm:h-[20px] rounded-[4px] flex-shrink-0 flex items-center justify-center text-[11px] font-bold shadow-xs"
+                          style="background-color: ${site.bg}; color: ${site.color}; border: 1px solid rgba(0,0,0,0.06);">
+                        ${site.badge}
+                    </span>
+                    <span class="text-[13px] sm:text-[14px] text-[#333333] group-hover:text-blue-600 truncate">
+                        ${site.name}
+                    </span>
+                </a>
+            `).join("");
+        }
+
+        /**
+         * 渲染品牌大图标（5列×3行）
+         */
+        function renderBrandApps() {
+            const container = document.getElementById("brandAppsGrid");
+            container.innerHTML = BRAND_APPS.map(app => {
+                const borderStyle = app.border ? "border: 1px solid #e5e7eb;" : "";
+                const labelSize = app.label.length >= 4 ? "text-[12px] sm:text-[13px]" : "text-[15px] sm:text-[17px]";
+                return `
+                    <a href="${app.url}" target="_blank" rel="noopener noreferrer"
+                       data-site-name="${app.name}"
+                       class="nav-searchable-item brand-item flex flex-col items-center justify-center p-1 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <div class="brand-app-icon w-[48px] h-[48px] sm:w-[56px] sm:h-[56px] rounded-[12px] flex flex-col items-center justify-center mb-1.5 select-none overflow-hidden px-1"
+                             style="background-color: ${app.bg}; color: ${app.color}; ${borderStyle}">
+                            <span class="${labelSize} font-extrabold leading-tight tracking-tight">${app.label}</span>
+                            <span class="text-[9px] opacity-85 leading-none mt-0.5 scale-90">${app.sub}</span>
+                        </div>
+                        <span class="text-[12px] sm:text-[13px] text-[#333333] group-hover:text-blue-600 text-center truncate w-full">
+                            ${app.name}
+                        </span>
+                    </a>
+                `;
+            }).join("");
+        }
+
+        /**
+         * 渲染酷站网址分类行
+         */
+        function renderCoolCategories() {
+            const container = document.getElementById("coolSitesList");
+            container.innerHTML = COOL_CATEGORIES.map(cat => `
+                <div class="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50/80 transition-colors text-[13px] sm:text-[14px]">
+                    <!-- 左侧分类蓝字标签 -->
+                    <a href="${cat.moreUrl}" target="_blank" rel="noopener noreferrer" 
+                       class="text-[#4a89dc] hover:text-blue-700 font-normal flex-shrink-0 w-[46px] sm:w-[56px]">
+                        [${cat.tag}]
+                    </a>
+
+                    <!-- 中间三个站点均分带竖线分隔 -->
+                    <div class="flex-1 grid grid-cols-3 items-center divide-x divide-gray-200 text-center px-1">
+                        ${cat.links.map(link => `
+                            <a href="${link.url}" target="_blank" rel="noopener noreferrer"
+                               data-site-name="${link.name}"
+                               class="nav-searchable-item px-1 text-[#333333] hover:text-blue-600 truncate block py-0.5">
+                                ${link.name}
+                            </a>
+                        `).join("")}
+                    </div>
+
+                    <!-- 右侧 更多> -->
+                    <a href="${cat.moreUrl}" target="_blank" rel="noopener noreferrer"
+                       class="text-gray-400 hover:text-blue-600 text-[12px] sm:text-[13px] flex-shrink-0 ml-2 whitespace-nowrap">
+                        更多&gt;
+                    </a>
+                </div>
+            `).join("");
+        }
+
+        /**
+         * 轻量提示框函数
+         */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toastNotice");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0");
+            toast.classList.add("opacity-100");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0");
+            }, 2200);
+        }
+
+        /**
+         * 搜索与站内高亮交互逻辑
+         */
+        function initSearchFeature() {
+            const searchForm = document.getElementById("searchForm");
+            const searchInput = document.getElementById("searchInput");
+            const clearSearchBtn = document.getElementById("clearSearchBtn");
+            const filterStatusBar = document.getElementById("filterStatusBar");
+            const filterStatusText = document.getElementById("filterStatusText");
+            const baiduSearchDirectBtn = document.getElementById("baiduSearchDirectBtn");
+            const resetFilterBtn = document.getElementById("resetFilterBtn");
+
+            function highlightMatches(keyword) {
+                const items = document.querySelectorAll(".nav-searchable-item");
+                let matchCount = 0;
+                const cleanKey = keyword.trim().toLowerCase();
+
+                items.forEach(el => {
+                    el.classList.remove("search-highlight");
+                    if (!cleanKey) return;
+                    const siteName = (el.getAttribute("data-site-name") || el.textContent).toLowerCase();
+                    if (siteName.includes(cleanKey)) {
+                        el.classList.add("search-highlight");
+                        matchCount++;
+                    }
+                });
+
+                if (cleanKey) {
+                    clearSearchBtn.classList.remove("hidden");
+                    filterStatusBar.classList.remove("hidden");
+                    filterStatusText.textContent = matchCount > 0 
+                        ? `站内找到 ${matchCount} 个相关站点（已黄色高亮）` 
+                        : `站内暂未收录「${keyword.trim()}」`;
+                } else {
+                    clearSearchBtn.classList.add("hidden");
+                    filterStatusBar.classList.add("hidden");
+                }
+                return matchCount;
+            }
+
+            // 实时输入高亮站内导航
+            searchInput.addEventListener("input", (e) => {
+                highlightMatches(e.target.value);
+            });
+
+            // 清空按钮
+            clearSearchBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                highlightMatches("");
+                searchInput.focus();
+            });
+
+            resetFilterBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                highlightMatches("");
+            });
+
+            // 点击“去百度搜全网”
+            baiduSearchDirectBtn.addEventListener("click", () => {
+                const kw = searchInput.value.trim();
+                if (kw) {
+                    window.open(`https://www.baidu.com/s?wd=${encodeURIComponent(kw)}`, "_blank", "noopener,noreferrer");
+                }
+            });
+
+            // 点击右侧「搜索」按钮或按回车
+            searchForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const kw = searchInput.value.trim();
+                if (!kw) {
+                    showToast("请输入搜索关键词");
+                    searchInput.focus();
+                    return;
+                }
+                // 直接打开百度搜索结果页，同时保留站内高亮
+                highlightMatches(kw);
+                window.open(`https://www.baidu.com/s?wd=${encodeURIComponent(kw)}`, "_blank", "noopener,noreferrer");
+            });
+        }
+
+        // 页面加载初始化
+        window.addEventListener("DOMContentLoaded", () => {
+            renderMiniSites();
+            renderBrandApps();
+            renderCoolCategories();
+            initSearchFeature();
+        });
+    </script>
+</body>
+</html>
